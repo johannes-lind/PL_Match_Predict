@@ -50,3 +50,11 @@ Errors are returned as `{ "error": "message" }`.
     client/       React frontend (Vite)
 
 Add schema changes as a new numbered file; an applied migration is not run again.
+
+## Tests
+
+    npm test                 # backend, from the repo root
+    cd client && npm test    # frontend
+
+Tests use a fake database and API, so PostgreSQL doesn't need to be running.
+SQL statements are therefore not verified by these tests.
