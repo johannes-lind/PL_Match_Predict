@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+main { max-width: 22rem; margin: 3rem auto; padding: 0 1rem; }
+form, label { display: flex; flex-direction: column; gap: 0.35rem; }
+form { gap: 1rem; }
+input, button { font: inherit; padding: 0.5rem; }
+.link { background: none; border: 0; text-decoration: underline; color: inherit; cursor: pointer; }
+[role='alert'] { color: #d33; margin: 0; }

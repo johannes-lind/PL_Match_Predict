@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react';
+import { api } from './api.js';
+import AuthForm from './AuthForm.jsx';
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api('/auth/me')
+      .then((data) => setUser(data.user))
+      .catch((err) => {
+        if (err.status !== 401) setError(err.message);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function logout() {
+    try {
+      await api('/auth/logout', undefined, 'POST');
+      setUser(null);
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <main>
+      <h1>PL Match Predict</h1>
+      {error && <p role="alert">{error}</p>}
+      {loading ? (
+        <p>Loading…</p>
+      ) : user ? (
+        <>
+          <p>Logged in as <strong>{user.username}</strong></p>
+          <button onClick={logout}>Log out</button>
+        </>
+      ) : (
+        <AuthForm onLogin={(u) => { setError(''); setUser(u); }} />
+      )}
+    </main>
+  );
+}
