@@ -1,12 +1,19 @@
+/**
+ * @file Root component.
+ */
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import AuthForm from './AuthForm.jsx';
 
+/**
+ * Shows the login form or the logged-in view.
+ */
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Restore an existing session on page load. A 401 just means "not logged in".
   useEffect(() => {
     api('/auth/me')
       .then((data) => setUser(data.user))

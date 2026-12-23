@@ -1,14 +1,52 @@
 # PL Match Predict
 
-Premier League match prediction app (Node.js, React, PostgreSQL).
+Predict Premier League matches and compete in leagues.
 
-## Backend setup
+**Status:** registration and login work. Leagues, predictions and scoring are not built yet.
 
-Requires Node.js 22.9 or newer.
+## Requirements
+
+- Node.js 22.12 or newer
+- PostgreSQL, with a database named `pl_match_predict`
+
+## Setup (Git Bash, from the repo root)
 
     npm install
-    copy .env.example .env
-    npm run dev
+    cp .env.example .env     # then set your database password
+    npm run migrate
+    npm run dev              # backend on http://localhost:3000
 
-- `GET /api/health`: the server is running
-- `GET /api/health/db`: PostgreSQL is reachable (503 if not)
+In a second terminal:
+
+    cd client
+    npm install
+    npm run dev              # frontend on http://localhost:5173
+
+## Environment variables (`.env`)
+
+| Name | Purpose |
+| --- | --- |
+| `PORT` | Backend port, default 3000. The Vite proxy expects 3000. |
+| `DATABASE_URL` | PostgreSQL connection string. URL-encode special characters in the password. |
+| `NODE_ENV` | `production` makes the session cookie HTTPS-only. |
+
+## API
+
+| Method and path | Body | Success |
+| --- | --- | --- |
+| `GET /api/health` | | 200 |
+| `GET /api/health/db` | | 200 (503 if the database is down) |
+| `POST /api/auth/register` | `username`, `email`, `password` | 201 |
+| `POST /api/auth/login` | `email`, `password` | 200 |
+| `GET /api/auth/me` | | 200 (401 if logged out) |
+| `POST /api/auth/logout` | | 204 |
+
+Errors are returned as `{ "error": "message" }`.
+
+## Structure
+
+    src/          Express backend (routes/ holds the API routes)
+    migrations/   SQL schema changes, applied in filename order
+    client/       React frontend (Vite)
+
+Add schema changes as a new numbered file; an applied migration is not run again.

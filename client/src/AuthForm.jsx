@@ -1,6 +1,14 @@
+/**
+ * @file Login and registration form.
+ */
 import { useState } from 'react';
 import { api } from './api.js';
 
+/**
+ * One form that switches between logging in and registering.
+ * @param {object} props
+ * @param {(user: object) => void} props.onLogin Called with the user on success
+ */
 export default function AuthForm({ onLogin }) {
   const [registering, setRegistering] = useState(false);
   const [error, setError] = useState('');

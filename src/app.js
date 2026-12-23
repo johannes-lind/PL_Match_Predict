@@ -1,3 +1,6 @@
+/**
+ * @file Builds the Express app. Kept apart from server.js so tests can use it without opening a port.
+ */
 import express from 'express';
 import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
@@ -8,10 +11,12 @@ app.use(express.json());
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 
+// Reached only when no route above matched.
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
+// Error handler. Details of server errors are logged, never sent to the client.
 app.use((err, req, res, next) => {
   console.error(err);
   const status = err.status ?? 500;

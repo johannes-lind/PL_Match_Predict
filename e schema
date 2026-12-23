@@ -1,0 +1,32 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/App.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/AuthForm.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/api.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/index.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/main.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/vite.config.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'migrations/001_init.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'migrations/002_sessions.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/auth.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/db.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/migrate.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/routes/auth.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/routes/health.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server.js', LF will be replaced by CRLF the next time Git touches it
+ README.md                   | 52 [32m+++++++++++++++++++++++++++++++++++++++[m[31m------[m
+ client/src/App.jsx          |  7 [32m++++++[m
+ client/src/AuthForm.jsx     |  8 [32m+++++++[m
+ client/src/api.js           | 10 [32m+++++++++[m
+ client/src/main.jsx         |  3 [32m+++[m
+ client/vite.config.js       |  3 [32m+++[m
+ migrations/001_init.sql     |  9 [32m++++++++[m
+ migrations/002_sessions.sql |  1 [32m+[m
+ src/app.js                  |  5 [32m+++++[m
+ src/auth.js                 | 35 [32m++++++++++++++++++++++++++++++[m
+ src/db.js                   |  3 [32m+++[m
+ src/migrate.js              |  4 [32m++++[m
+ src/routes/auth.js          | 21 [32m++++++++++++++++++[m
+ src/routes/health.js        |  9 [32m++++++++[m
+ src/server.js               |  3 [32m+++[m
+ 15 files changed, 166 insertions(+), 7 deletions(-)

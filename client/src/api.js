@@ -1,3 +1,13 @@
+/**
+ * @file Small fetch wrapper for the backend API.
+ */
+/**
+ * @param {string} path Path after /api, e.g. "/auth/me"
+ * @param {object} [body] Sent as JSON
+ * @param {string} [method] Defaults to POST with a body, otherwise GET
+ * @returns {Promise<object|null>} Parsed response, null for 204
+ * @throws {Error} With the server message and, for HTTP errors, a status
+ */
 export async function api(path, body, method = body ? 'POST' : 'GET') {
   const res = await fetch(`/api${path}`, {
     method,

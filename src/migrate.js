@@ -1,3 +1,7 @@
+/**
+ * @file Applies the .sql files in migrations/ in filename order (npm run migrate).
+ * Each runs once, in its own transaction, and is recorded in schema_migrations.
+ */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pool } from './db.js';

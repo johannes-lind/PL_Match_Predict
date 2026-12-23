@@ -1,3 +1,6 @@
+/**
+ * @file Vite configuration for the React client.
+ */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

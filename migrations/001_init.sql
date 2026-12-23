@@ -1,3 +1,5 @@
+-- Initial schema.
+-- Accounts.
 CREATE TABLE users (
   id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   username      text NOT NULL,
@@ -5,9 +7,11 @@ CREATE TABLE users (
   password_hash text NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+-- Usernames and emails are unique regardless of letter case.
 CREATE UNIQUE INDEX users_username_key ON users (lower(username));
 CREATE UNIQUE INDEX users_email_key ON users (lower(email));
 
+-- Private competitions, joined with an invite code.
 CREATE TABLE leagues (
   id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name        text NOT NULL,
@@ -16,6 +20,7 @@ CREATE TABLE leagues (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+-- Which users belong to which leagues.
 CREATE TABLE league_members (
   league_id integer NOT NULL REFERENCES leagues (id) ON DELETE CASCADE,
   user_id   integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -24,6 +29,8 @@ CREATE TABLE league_members (
 );
 CREATE INDEX league_members_user_idx ON league_members (user_id);
 
+-- Fixtures and results. external_id is reserved for a football data API.
+-- Card counts are totals for both teams. A finished match needs a full result.
 CREATE TABLE matches (
   id           integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   external_id  text UNIQUE,
@@ -43,6 +50,8 @@ CREATE TABLE matches (
 );
 CREATE INDEX matches_kickoff_idx ON matches (kickoff_at);
 
+-- One prediction per user and match, shared by all of the user's leagues.
+-- points stays NULL until the match has been scored.
 CREATE TABLE predictions (
   id           integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id      integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
