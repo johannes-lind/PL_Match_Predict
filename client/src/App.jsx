@@ -6,6 +6,7 @@ import { api } from './api.js';
 import AuthForm from './AuthForm.jsx';
 import Leagues from './Leagues.jsx';
 import Matches from './Matches.jsx';
+import NavBar from './NavBar.jsx';
 
 /**
  * Shows the login form or the logged-in view.
@@ -16,6 +17,15 @@ export default function App() {
   const [error, setError] = useState('');
 
   // Restore an existing session on page load. A 401 just means "not logged in".
+  // The page is kept in the URL hash, so refresh and the back button work.
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  const page = hash === '#predictions' ? 'predictions' : 'league';
+
   useEffect(() => {
     api('/auth/me')
       .then((data) => setUser(data.user))
@@ -36,21 +46,19 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>PL Match Predict</h1>
-      {error && <p role="alert">{error}</p>}
-      {loading ? (
-        <p>Loading…</p>
-      ) : user ? (
-        <>
-          <p>Logged in as <strong>{user.username}</strong></p>
-          <button onClick={logout}>Log out</button>
-          <Matches />
-          <Leagues />
-        </>
-      ) : (
-        <AuthForm onLogin={(u) => { setError(''); setUser(u); }} />
-      )}
-    </main>
+    <>
+      {user && <NavBar page={page} username={user.username} onLogout={logout} />}
+      <main>
+        <h1>PL Match Predict</h1>
+        {error && <p role="alert">{error}</p>}
+        {loading ? (
+          <p>Loading…</p>
+        ) : user ? (
+          page === 'predictions' ? <Matches /> : <Leagues />
+        ) : (
+          <AuthForm onLogin={(u) => { setError(''); setUser(u); }} />
+        )}
+      </main>
+    </>
   );
 }

@@ -59,17 +59,19 @@ leaguesRouter.post('/join', joinLimiter, async (req, res) => {
   res.json({ league: rows[0] });
 });
 
-/** GET /api/leagues/:id/members. 200 { members }; 404 if the user is not a member. */
+/** GET /api/leagues/:id/members. 200 { members } with points, highest first; 404 if the user is not a member. */
 leaguesRouter.get('/:id/members', async (req, res) => {
   // Digits only, and short enough to fit a PostgreSQL integer.
   if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ error: 'League not found' });
   const { rows } = await pool.query(
-    `SELECT u.id, u.username
+    `SELECT u.id, u.username, COALESCE(SUM(p.points), 0)::int AS points
      FROM league_members m JOIN users u ON u.id = m.user_id
+     LEFT JOIN predictions p ON p.user_id = u.id
      WHERE m.league_id = $1 AND EXISTS (
        SELECT 1 FROM league_members WHERE league_id = $1 AND user_id = $2
      )
-     ORDER BY u.username`,
+     GROUP BY u.id
+     ORDER BY points DESC, u.username`,
     [req.params.id, req.user.id],
   );
   if (!rows.length) return res.status(404).json({ error: 'League not found' });

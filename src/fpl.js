@@ -2,6 +2,8 @@
  * @file Imports Premier League fixtures and results from the Fantasy Premier League API.
  * The API needs no key, but it is unofficial and may change without notice.
  */
+import { scorePredictions } from './scoring.js';
+
 const BASE = 'https://fantasy.premierleague.com/api';
 
 async function getJson(path) {
@@ -69,5 +71,6 @@ export async function syncMatches(pool) {
         match.status, match.homeGoals, match.awayGoals, match.yellowCards, match.redCards],
     );
   }
+  await scorePredictions(pool);
   return fixtures.length;
 }

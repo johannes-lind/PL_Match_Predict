@@ -6,3 +6,10 @@ input, button { font: inherit; padding: 0.5rem; }
 .link { background: none; border: 0; text-decoration: underline; color: inherit; cursor: pointer; }
 [role='alert'] { color: #d33; margin: 0; }
 section, section form { margin-top: 1.5rem; }
+body { margin: 0; }
+nav { display: flex; gap: 1rem; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #8886; }
+nav a { color: inherit; text-decoration: none; }
+nav a[aria-current] { font-weight: bold; text-decoration: underline; }
+nav span { margin-left: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.3rem; border-bottom: 1px solid #8886; }

@@ -1,11 +1,42 @@
-/** @file The logged-in user's leagues: list, create, join and view members. */
+/** @file The logged-in user's leagues: list, create, join and point standings. */
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
+
+/**
+ * Point standings of one league.
+ * @param {object} props
+ * @param {number} props.id League id
+ */
+function Standings({ id }) {
+  const [members, setMembers] = useState([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api(`/leagues/${id}/members`)
+      .then((data) => setMembers(data.members))
+      .catch((err) => setError(err.message));
+  }, [id]);
+
+  if (error) return <p role="alert">{error}</p>;
+  return (
+    <table>
+      <thead>
+        <tr><th>#</th><th>Player</th><th>Points</th></tr>
+      </thead>
+      <tbody>
+        {members.map((member, index) => (
+          <tr key={member.id}>
+            <td>{index + 1}</td><td>{member.username}</td><td>{member.points}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 /** Lists the user's leagues and holds the create and join forms. */
 export default function Leagues() {
   const [leagues, setLeagues] = useState([]);
-  const [selected, setSelected] = useState(null); // { id, members }
   const [error, setError] = useState('');
 
   /** Runs an API action and shows its error, if any. */
@@ -35,26 +66,17 @@ export default function Leagues() {
     });
   };
 
-  const showMembers = (id) =>
-    run(async () => setSelected({ id, members: (await api(`/leagues/${id}/members`)).members }));
-
   return (
     <section>
       <h2>My leagues</h2>
       {error && <p role="alert">{error}</p>}
-      <ul>
-        {leagues.map((league) => (
-          <li key={league.id}>
-            <button className="link" onClick={() => showMembers(league.id)}>{league.name}</button>
-            {' '}Invite code: <code>{league.inviteCode}</code>
-            {selected?.id === league.id && (
-              <ul>
-                {selected.members.map((member) => <li key={member.id}>{member.username}</li>)}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
+      {leagues.map((league) => (
+        <article key={league.id}>
+          <h3>{league.name}</h3>
+          <p>Invite code: <code>{league.inviteCode}</code></p>
+          <Standings id={league.id} />
+        </article>
+      ))}
       <form onSubmit={submitTo('/leagues')}>
         <label>
           New league name

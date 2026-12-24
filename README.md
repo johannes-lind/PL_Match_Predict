@@ -2,7 +2,7 @@
 
 Predict Premier League matches and compete in leagues.
 
-**Status:** registration, login, leagues and predictions work. Scoring is not built yet.
+**Status:** registration, login, leagues and predictions work. Finished matches are scored after each sync.
 
 ## Requirements
 
