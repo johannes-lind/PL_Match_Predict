@@ -10,7 +10,7 @@ const FIELDS = ['homeGoals', 'awayGoals', 'yellowCards', 'redCards'];
 const PREDICTION = `home_goals AS "homeGoals", away_goals AS "awayGoals",
   yellow_cards AS "yellowCards", red_cards AS "redCards"`;
 
-/** GET /api/matches. 200 { matches }: upcoming ones, each with the user's own prediction or null. */
+/** GET /api/matches. 200 { matches }: those in the next 14 days, each with the user's own prediction or null. */
 matchesRouter.get('/', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT m.id, m.matchweek, m.home_team AS "homeTeam", m.away_team AS "awayTeam",
@@ -20,6 +20,7 @@ matchesRouter.get('/', async (req, res) => {
         ) p) AS prediction
      FROM matches m
      WHERE m.status = 'scheduled' AND m.kickoff_at > now()
+       AND m.kickoff_at < now() + interval '14 days'
      ORDER BY m.kickoff_at, m.id`,
     [req.user.id],
   );

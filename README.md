@@ -65,3 +65,10 @@ Add schema changes as a new numbered file; an applied migration is not run again
 
 Tests use a fake database and API, so PostgreSQL doesn't need to be running.
 SQL statements are therefore not verified by these tests.
+
+## Match data
+
+Fixtures, scores and card totals come from the unofficial
+[Fantasy Premier League API](https://fantasy.premierleague.com/api/fixtures/) (no key needed).
+The backend syncs on startup and every 10 minutes; `npm run sync` does it once.
+Cards are summed from player statistics, so cards shown to managers are not counted.
