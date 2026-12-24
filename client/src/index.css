@@ -5,3 +5,4 @@ form { gap: 1rem; }
 input, button { font: inherit; padding: 0.5rem; }
 .link { background: none; border: 0; text-decoration: underline; color: inherit; cursor: pointer; }
 [role='alert'] { color: #d33; margin: 0; }
+section, section form { margin-top: 1.5rem; }

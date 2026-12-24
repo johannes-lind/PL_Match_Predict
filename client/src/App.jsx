@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import AuthForm from './AuthForm.jsx';
+import Leagues from './Leagues.jsx';
 
 /**
  * Shows the login form or the logged-in view.
@@ -43,6 +44,7 @@ export default function App() {
         <>
           <p>Logged in as <strong>{user.username}</strong></p>
           <button onClick={logout}>Log out</button>
+          <Leagues />
         </>
       ) : (
         <AuthForm onLogin={(u) => { setError(''); setUser(u); }} />

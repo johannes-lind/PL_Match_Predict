@@ -4,12 +4,14 @@
 import express from 'express';
 import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
+import { leaguesRouter } from './routes/leagues.js';
 
 export const app = express();
 
 app.use(express.json());
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/leagues', leaguesRouter);
 
 // Reached only when no route above matched.
 app.use((req, res) => {

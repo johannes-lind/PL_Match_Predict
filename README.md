@@ -2,7 +2,7 @@
 
 Predict Premier League matches and compete in leagues.
 
-**Status:** registration and login work. Leagues, predictions and scoring are not built yet.
+**Status:** registration, login and leagues work. Predictions and scoring are not built yet.
 
 ## Requirements
 
@@ -40,6 +40,10 @@ In a second terminal:
 | `POST /api/auth/login` | `email`, `password` | 200 |
 | `GET /api/auth/me` | | 200 (401 if logged out) |
 | `POST /api/auth/logout` | | 204 |
+| `GET /api/leagues` | | 200 |
+| `POST /api/leagues` | `name` | 201 |
+| `POST /api/leagues/join` | `inviteCode` | 200 |
+| `GET /api/leagues/:id/members` | | 200 |
 
 Errors are returned as `{ "error": "message" }`.
 
