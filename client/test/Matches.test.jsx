@@ -9,9 +9,12 @@ vi.mock('../src/api.js', () => ({ api: vi.fn() }));
 
 it('saves the edited prediction as numbers', async () => {
   const prediction = { homeGoals: 1, awayGoals: 1, yellowCards: 3, redCards: 0 };
-  const match = { id: 5, homeTeam: 'A', awayTeam: 'B', kickoffAt: '2030-01-01T15:00:00Z', prediction };
+  const match = { id: 5, matchweek: 18, homeTeam: 'A', awayTeam: 'B', kickoffAt: '2030-01-01T15:00:00Z', prediction };
   api.mockResolvedValueOnce({ matches: [match] }).mockResolvedValueOnce({});
   render(<Matches />);
+  expect(await screen.findByRole('heading', { name: 'Gameweek 18' })).toBeInTheDocument();
+  // Matches start collapsed; clicking the summary opens them.
+  await userEvent.click(screen.getByText('A – B'));
   const home = await screen.findByLabelText('Home goals');
   await userEvent.clear(home);
   await userEvent.type(home, '2');

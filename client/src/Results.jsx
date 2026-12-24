@@ -29,13 +29,15 @@ export default function Results() {
       {error && <p role="alert">{error}</p>}
       {results?.length === 0 && <p>No results yet.</p>}
       {results?.map((match) => (
-        <article key={match.id}>
-          <h3>{match.homeTeam} – {match.awayTeam}</h3>
+        <details key={match.id}>
+          <summary>
+            <strong>{match.homeTeam} – {match.awayTeam}</strong>
+            {match.status === 'finished' && match.points !== null && <span>Points: {match.points}</span>}
+          </summary>
           <small>{new Date(match.kickoffAt).toLocaleString()}</small>
           <p>You: {describe(match.prediction)}</p>
           <p>{outcome(match)}</p>
-          {match.status === 'finished' && match.points !== null && <strong>Points: {match.points}</strong>}
-        </article>
+        </details>
       ))}
     </section>
   );

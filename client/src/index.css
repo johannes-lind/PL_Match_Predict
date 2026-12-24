@@ -13,3 +13,7 @@ nav a[aria-current] { font-weight: bold; text-decoration: underline; }
 nav span { margin-left: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.3rem; border-bottom: 1px solid #8886; }
+details { border-bottom: 1px solid #8886; padding: 0.6rem 0; }
+summary { cursor: pointer; }
+summary span { margin-left: 0.75rem; opacity: 0.75; }
+details form { margin-top: 0.75rem; }

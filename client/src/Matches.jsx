@@ -10,7 +10,7 @@ const FIELDS = [
 ];
 
 /**
- * One match and its prediction form.
+ * One collapsible match with its prediction form. The summary shows the save status.
  * @param {object} props
  * @param {object} props.match As returned by GET /api/matches
  */
@@ -31,18 +31,22 @@ function Match({ match }) {
   }
 
   return (
-    <form onSubmit={save} onChange={() => setStatus('Not saved')}>
-      <h3>{match.homeTeam} – {match.awayTeam}</h3>
-      <small>{new Date(match.kickoffAt).toLocaleString()}</small>
-      {FIELDS.map(([name, label]) => (
-        <label key={name}>
-          {label}
-          <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name]} />
-        </label>
-      ))}
-      <button>Save prediction</button>
-      <span role="status">{status}</span>
-    </form>
+    <details>
+      <summary>
+        <strong>{match.homeTeam} – {match.awayTeam}</strong>
+        <span role="status">{status}</span>
+      </summary>
+      <form onSubmit={save} onChange={() => setStatus('Not saved')}>
+        <small>{new Date(match.kickoffAt).toLocaleString()}</small>
+        {FIELDS.map(([name, label]) => (
+          <label key={name}>
+            {label}
+            <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name]} />
+          </label>
+        ))}
+        <button>Save prediction</button>
+      </form>
+    </details>
   );
 }
 
@@ -57,7 +61,7 @@ export default function Matches() {
 
   return (
     <section>
-      <h2>Upcoming matches</h2>
+      <h2>{matches?.length ? `Gameweek ${matches[0].matchweek}` : 'Upcoming matches'}</h2>
       {error && <p role="alert">{error}</p>}
       {matches?.length === 0 && <p>No upcoming matches.</p>}
       {matches?.map((match) => <Match key={match.id} match={match} />)}
