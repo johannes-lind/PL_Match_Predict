@@ -2,7 +2,7 @@
 
 Predict Premier League matches and compete in leagues.
 
-**Status:** registration, login and leagues work. Predictions and scoring are not built yet.
+**Status:** registration, login, leagues and predictions work. Scoring is not built yet.
 
 ## Requirements
 
@@ -14,6 +14,7 @@ Predict Premier League matches and compete in leagues.
     npm install
     cp .env.example .env     # then set your database password
     npm run migrate
+    npm run seed             # optional: test matches
     npm run dev              # backend on http://localhost:3000
 
 In a second terminal:
@@ -44,6 +45,8 @@ In a second terminal:
 | `POST /api/leagues` | `name` | 201 |
 | `POST /api/leagues/join` | `inviteCode` | 200 |
 | `GET /api/leagues/:id/members` | | 200 |
+| `GET /api/matches` | | 200 |
+| `PUT /api/matches/:id/prediction` | `homeGoals`, `awayGoals`, `yellowCards`, `redCards` | 200 (409 after kickoff) |
 
 Errors are returned as `{ "error": "message" }`.
 

@@ -1,0 +1,21 @@
+/** @file Tests for the prediction form, with a fake API. */
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+import { api } from '../src/api.js';
+import Matches from '../src/Matches.jsx';
+
+vi.mock('../src/api.js', () => ({ api: vi.fn() }));
+
+it('saves the edited prediction as numbers', async () => {
+  const prediction = { homeGoals: 1, awayGoals: 1, yellowCards: 3, redCards: 0 };
+  const match = { id: 5, homeTeam: 'A', awayTeam: 'B', kickoffAt: '2030-01-01T15:00:00Z', prediction };
+  api.mockResolvedValueOnce({ matches: [match] }).mockResolvedValueOnce({});
+  render(<Matches />);
+  const home = await screen.findByLabelText('Home goals');
+  await userEvent.clear(home);
+  await userEvent.type(home, '2');
+  await userEvent.click(screen.getByRole('button', { name: 'Save prediction' }));
+  expect(api).toHaveBeenLastCalledWith('/matches/5/prediction', { ...prediction, homeGoals: 2 }, 'PUT');
+  expect(screen.getByRole('status')).toHaveTextContent('Saved');
+});
