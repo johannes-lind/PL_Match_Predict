@@ -28,6 +28,27 @@ matchesRouter.get('/', async (req, res) => {
 });
 
 /**
+ * GET /api/matches/results. 200 { results }: the user's predictions on matches
+ * that have kicked off, newest first (at most 50). points is null until scored.
+ */
+matchesRouter.get('/results', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT m.id, m.home_team AS "homeTeam", m.away_team AS "awayTeam",
+       m.kickoff_at AS "kickoffAt", m.status, p.points,
+       json_build_object('homeGoals', m.home_goals, 'awayGoals', m.away_goals,
+         'yellowCards', m.yellow_cards, 'redCards', m.red_cards) AS result,
+       json_build_object('homeGoals', p.home_goals, 'awayGoals', p.away_goals,
+         'yellowCards', p.yellow_cards, 'redCards', p.red_cards) AS prediction
+     FROM predictions p JOIN matches m ON m.id = p.match_id
+     WHERE p.user_id = $1 AND m.kickoff_at <= now()
+     ORDER BY m.kickoff_at DESC, m.id
+     LIMIT 50`,
+    [req.user.id],
+  );
+  res.json({ results: rows });
+});
+
+/**
  * PUT /api/matches/:id/prediction. Body: { homeGoals, awayGoals, yellowCards, redCards }.
  * Creates or replaces the user's prediction.
  * 200 { prediction }; 400 invalid numbers; 409 match closed or not found.

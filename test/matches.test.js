@@ -36,3 +36,14 @@ describe('predictions', () => {
     await save(prediction).expect(409);
   });
 });
+
+describe('results', () => {
+  it('returns only the logged-in user\'s results', async () => {
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ id: 7 }] }) // session
+      .mockResolvedValueOnce({ rows: [] });
+    await request(app).get('/api/matches/results')
+      .set('Cookie', `session=${'a'.repeat(64)}`).expect(200, { results: [] });
+    expect(pool.query.mock.calls[1][1]).toEqual([7]);
+  });
+});

@@ -7,6 +7,7 @@ import AuthForm from './AuthForm.jsx';
 import Leagues from './Leagues.jsx';
 import Matches from './Matches.jsx';
 import NavBar from './NavBar.jsx';
+import Results from './Results.jsx';
 
 /**
  * Shows the login form or the logged-in view.
@@ -54,7 +55,7 @@ export default function App() {
         {loading ? (
           <p>Loading…</p>
         ) : user ? (
-          page === 'predictions' ? <Matches /> : <Leagues />
+          page === 'predictions' ? <><Matches /><Results /></> : <Leagues />
         ) : (
           <AuthForm onLogin={(u) => { setError(''); setUser(u); }} />
         )}
