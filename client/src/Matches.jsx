@@ -45,7 +45,7 @@ function Match({ match }) {
         <small>{new Date(match.kickoffAt).toLocaleString()}</small>
           <fieldset disabled={match.locked}>
         {FIELDS.map(([name, label]) => (
-            <label key={name}>
+            <label key={name} className={name}>
               {label}
               <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name]} />
             </label>

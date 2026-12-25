@@ -15,6 +15,7 @@ const PAGES = [
 export default function NavBar({ page, username, onLogout }) {
   return (
     <nav>
+      <strong className="brand">PL Match Predict</strong>
       {PAGES.map(([id, label]) => (
         <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>
       ))}

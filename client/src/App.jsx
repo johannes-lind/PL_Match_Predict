@@ -51,7 +51,7 @@ export default function App() {
     <>
       {user && <NavBar page={page} username={user.username} onLogout={logout} />}
       <main>
-        <h1>PL Match Predict</h1>
+        {!user && <h1>PL Match Predict</h1>}
         {error && <p role="alert">{error}</p>}
         {loading ? (
           <p>Loading…</p>
