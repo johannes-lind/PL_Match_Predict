@@ -73,3 +73,7 @@ Fixtures, scores and card totals come from the unofficial
 [Fantasy Premier League API](https://fantasy.premierleague.com/api/fixtures/) (no key needed).
 The backend syncs on startup and every 10 minutes; `npm run sync` does it once.
 Cards are summed from player statistics, so cards shown to managers are not counted.
+
+## Prediction deadline
+
+All predictions for a gameweek close when its first match kicks off.

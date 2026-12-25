@@ -7,19 +7,24 @@ export const matchesRouter = Router();
 matchesRouter.use(requireAuth);
 
 const FIELDS = ['homeGoals', 'awayGoals', 'yellowCards', 'redCards'];
+/** SQL that is true once any match in the same gameweek as alias m has kicked off. */
+const GAMEWEEK_STARTED = `EXISTS (SELECT 1 FROM matches f WHERE f.matchweek = m.matchweek
+  AND f.kickoff_at <= now() AND f.status <> 'postponed')`;
 const PREDICTION = `home_goals AS "homeGoals", away_goals AS "awayGoals",
   yellow_cards AS "yellowCards", red_cards AS "redCards"`;
 
-/** GET /api/matches. 200 { matches }: those left in the next gameweek, each with the user's own prediction or null. */
+/** GET /api/matches. 200 { matches }: all matches of the gameweek that has the next
+ * kickoff, each with the user's prediction (or null) and locked (predictions closed). */
 matchesRouter.get('/', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT m.id, m.matchweek, m.home_team AS "homeTeam", m.away_team AS "awayTeam",
        m.kickoff_at AS "kickoffAt",
+       ${GAMEWEEK_STARTED} AS locked,
        (SELECT row_to_json(p) FROM (
           SELECT ${PREDICTION} FROM predictions WHERE match_id = m.id AND user_id = $1
         ) p) AS prediction
      FROM matches m
-     WHERE m.status = 'scheduled' AND m.kickoff_at > now()
+     WHERE m.status <> 'postponed'
        AND m.matchweek = (
          SELECT matchweek FROM matches
          WHERE status = 'scheduled' AND kickoff_at > now()
@@ -55,7 +60,8 @@ matchesRouter.get('/results', async (req, res) => {
 /**
  * PUT /api/matches/:id/prediction. Body: { homeGoals, awayGoals, yellowCards, redCards }.
  * Creates or replaces the user's prediction.
- * 200 { prediction }; 400 invalid numbers; 409 match closed or not found.
+ * 200 { prediction }; 400 invalid numbers; 409 match not found or closed.
+ * A whole gameweek closes when its first match kicks off.
  */
 matchesRouter.put('/:id/prediction', async (req, res) => {
   const values = FIELDS.map((field) => req.body?.[field]);
@@ -65,11 +71,12 @@ matchesRouter.put('/:id/prediction', async (req, res) => {
   const closed = () => res.status(409).json({ error: 'Predictions are closed for this match' });
   if (!/^\d{1,9}$/.test(req.params.id)) return closed();
 
-  // The kickoff check is part of the insert, using the database clock.
+  // The deadline check is part of the insert, using the database clock.
   const { rows } = await pool.query(
     `INSERT INTO predictions (user_id, match_id, home_goals, away_goals, yellow_cards, red_cards)
      SELECT $1::int, id, $3::smallint, $4::smallint, $5::smallint, $6::smallint
-     FROM matches WHERE id = $2 AND status = 'scheduled' AND kickoff_at > now()
+     FROM matches m WHERE id = $2 AND status = 'scheduled' AND kickoff_at > now()
+       AND NOT ${GAMEWEEK_STARTED}
      ON CONFLICT (user_id, match_id) DO UPDATE SET
        home_goals = EXCLUDED.home_goals, away_goals = EXCLUDED.away_goals,
        yellow_cards = EXCLUDED.yellow_cards, red_cards = EXCLUDED.red_cards,

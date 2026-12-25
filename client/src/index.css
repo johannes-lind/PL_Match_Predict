@@ -17,3 +17,6 @@ details { border-bottom: 1px solid #8886; padding: 0.6rem 0; }
 summary { cursor: pointer; }
 summary span { margin-left: 0.75rem; opacity: 0.75; }
 details form { margin-top: 0.75rem; }
+.check { float: right; color: #2a9d3f; font-weight: bold; }
+summary span.check { opacity: 1; }
+fieldset { display: flex; flex-direction: column; gap: 1rem; border: 0; margin: 0; padding: 0; }

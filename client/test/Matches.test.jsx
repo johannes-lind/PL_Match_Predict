@@ -20,5 +20,14 @@ it('saves the edited prediction as numbers', async () => {
   await userEvent.type(home, '2');
   await userEvent.click(screen.getByRole('button', { name: 'Save prediction' }));
   expect(api).toHaveBeenLastCalledWith('/matches/5/prediction', { ...prediction, homeGoals: 2 }, 'PUT');
-  expect(screen.getByRole('status')).toHaveTextContent('Saved');
+  expect(screen.getByRole('img', { name: 'Prediction saved' })).toBeInTheDocument();
+});
+
+it('disables the form when the gameweek is locked', async () => {
+  const match = { id: 5, matchweek: 18, homeTeam: 'A', awayTeam: 'B',
+    kickoffAt: '2030-01-01T15:00:00Z', prediction: null, locked: true };
+  api.mockResolvedValue({ matches: [match] });
+  render(<Matches />);
+  expect(await screen.findByLabelText('Home goals')).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Save prediction' })).toBeDisabled();
 });

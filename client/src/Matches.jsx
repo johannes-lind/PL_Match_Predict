@@ -10,7 +10,8 @@ const FIELDS = [
 ];
 
 /**
- * One collapsible match with its prediction form. The summary shows the save status.
+ * One collapsible match with its prediction form. A saved prediction gets a check mark.
+ * A locked match is shown but can't be edited.
  * @param {object} props
  * @param {object} props.match As returned by GET /api/matches
  */
@@ -34,17 +35,23 @@ function Match({ match }) {
     <details>
       <summary>
         <strong>{match.homeTeam} – {match.awayTeam}</strong>
-        <span role="status">{status}</span>
+        <span role="status">
+          {status === 'Saved'
+            ? <span className="check" role="img" aria-label="Prediction saved">✓</span>
+            : status}
+        </span>
       </summary>
       <form onSubmit={save} onChange={() => setStatus('Not saved')}>
         <small>{new Date(match.kickoffAt).toLocaleString()}</small>
+          <fieldset disabled={match.locked}>
         {FIELDS.map(([name, label]) => (
-          <label key={name}>
-            {label}
-            <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name]} />
-          </label>
-        ))}
-        <button>Save prediction</button>
+            <label key={name}>
+              {label}
+              <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name]} />
+            </label>
+          ))}
+          <button>Save prediction</button>
+        </fieldset>
       </form>
     </details>
   );
@@ -63,6 +70,7 @@ export default function Matches() {
     <section>
       <h2>{matches?.length ? `Gameweek ${matches[0].matchweek}` : 'Upcoming matches'}</h2>
       {error && <p role="alert">{error}</p>}
+      {matches?.some((match) => match.locked) && <p>Predictions are closed: the gameweek has started.</p>}
       {matches?.length === 0 && <p>No upcoming matches.</p>}
       {matches?.map((match) => <Match key={match.id} match={match} />)}
     </section>
