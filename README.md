@@ -78,3 +78,12 @@ Cards are summed from player statistics, so cards shown to managers are not coun
 ## Prediction deadline
 
 All predictions for a gameweek close when its first match kicks off.
+
+## Integration tests
+
+These run the real SQL for account deletion, scoring, the fixture import and the
+prediction deadline. **They delete all data** in their database.
+
+1. Create a database named `pl_match_predict_test`.
+2. Add `TEST_DATABASE_URL` to `.env` (see `.env.example`).
+3. Run `npm run test:integration`.
