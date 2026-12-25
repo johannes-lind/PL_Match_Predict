@@ -2,6 +2,7 @@
  * @file Root component.
  */
 import { useEffect, useState } from 'react';
+import Account from './Account.jsx';
 import { api } from './api.js';
 import AuthForm from './AuthForm.jsx';
 import Leagues from './Leagues.jsx';
@@ -25,7 +26,7 @@ export default function App() {
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
-  const page = hash === '#predictions' ? 'predictions' : 'league';
+  const page = ['#predictions', '#account'].includes(hash) ? hash.slice(1) : 'league';
 
   useEffect(() => {
     api('/auth/me')
@@ -55,7 +56,13 @@ export default function App() {
         {loading ? (
           <p>Loading…</p>
         ) : user ? (
-          page === 'predictions' ? <><Matches /><Results /></> : <Leagues />
+          <>
+            {page === 'league' && <Leagues />}
+            {page === 'predictions' && <><Matches /><Results /></>}
+            {page === 'account' && (
+              <Account onDeleted={() => { window.location.hash = ''; setUser(null); }} />
+            )}
+          </>
         ) : (
           <AuthForm onLogin={(u) => { setError(''); setUser(u); }} />
         )}

@@ -1,4 +1,5 @@
 /** @file HTTP tests for the API routes, with a fake database. */
+import { scryptSync } from 'node:crypto';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
@@ -67,5 +68,27 @@ describe('POST /api/auth/login', () => {
   it('rejects an unknown email', async () => {
     pool.query.mockResolvedValue({ rows: [] });
     await login('password123').expect(401);
+  });
+});
+
+describe('account security', () => {
+  it('upgrades an old password hash at login', async () => {
+    const salt = Buffer.alloc(16, 1);
+    const password_hash = `${salt.toString('hex')}:${scryptSync('password123', salt, 64).toString('hex')}`;
+    pool.query.mockResolvedValue({ rows: [{ ...user, password_hash }] });
+    await request(app).post('/api/auth/login')
+      .send({ email: user.email, password: 'password123' }).expect(200);
+    const update = pool.query.mock.calls.find(([sql]) => sql.startsWith('UPDATE users'));
+    expect(update[1][0]).toMatch(/^scrypt:131072:/);
+  });
+
+  it('does not delete the account with a wrong password', async () => {
+    const password_hash = await hashPassword('password123');
+    pool.query
+      .mockResolvedValueOnce({ rows: [user] }) // session
+      .mockResolvedValueOnce({ rows: [{ password_hash }] });
+    await request(app).delete('/api/auth/me').set('Cookie', `session=${'a'.repeat(64)}`)
+      .send({ password: 'wrong-password' }).expect(403);
+    expect(pool.query).toHaveBeenCalledTimes(2);
   });
 });

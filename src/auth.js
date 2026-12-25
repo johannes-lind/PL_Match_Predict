@@ -18,27 +18,41 @@ const cookieOptions = {
   path: '/',
 };
 
+// scrypt cost recommended by OWASP: N=2^17, r=8, p=1 (about 128 MiB per hash).
+const COST = 2 ** 17;
+// Node's default, used by hashes saved before the cost was raised.
+const LEGACY_COST = 2 ** 14;
+
+const derive = (password, salt, N) =>
+  scryptAsync(password, salt, 64, { N, r: 8, p: 1, maxmem: 256 * 1024 * 1024 });
+
 /**
  * Hashes a password with scrypt and a random salt.
  * @param {string} password
- * @returns {Promise<string>} "salt:key", both hex encoded
+ * @returns {Promise<string>} "scrypt:cost:salt:key"
  */
 export async function hashPassword(password) {
   const salt = randomBytes(16);
-  const key = await scryptAsync(password, salt, 64);
-  return `${salt.toString('hex')}:${key.toString('hex')}`;
+  const key = await derive(password, salt, COST);
+  return `scrypt:${COST}:${salt.toString('hex')}:${key.toString('hex')}`;
 }
 
 /**
- * Compares a password with a stored hash in constant time.
+ * Compares a password with a stored hash in constant time. Also accepts the
+ * older "salt:key" format.
  * @param {string} password
- * @param {string} stored Value returned by hashPassword
+ * @param {string} stored
  * @returns {Promise<boolean>}
  */
 export async function verifyPassword(password, stored) {
-  const [salt, key] = stored.split(':').map((part) => Buffer.from(part, 'hex'));
-  return timingSafeEqual(await scryptAsync(password, salt, 64), key);
+  const parts = stored.split(':');
+  const [cost, salt, key] = parts.length === 4 ? parts.slice(1) : [LEGACY_COST, ...parts];
+  const expected = Buffer.from(key, 'hex');
+  return timingSafeEqual(await derive(password, Buffer.from(salt, 'hex'), Number(cost)), expected);
 }
+
+/** True if a stored hash should be replaced with a stronger one. */
+export const needsRehash = (stored) => !stored.startsWith(`scrypt:${COST}:`);
 
 // Only a hash of the token is stored, so a leaked table can't be used to log in.
 const hashToken = (token) => createHash('sha256').update(token).digest('hex');

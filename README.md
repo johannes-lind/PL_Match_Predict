@@ -40,6 +40,7 @@ In a second terminal:
 | `POST /api/auth/register` | `username`, `email`, `password` | 201 |
 | `POST /api/auth/login` | `email`, `password` | 200 |
 | `GET /api/auth/me` | | 200 (401 if logged out) |
+| `DELETE /api/auth/me` | `password` | 204 |
 | `POST /api/auth/logout` | | 204 |
 | `GET /api/leagues` | | 200 |
 | `POST /api/leagues` | `name` | 201 |

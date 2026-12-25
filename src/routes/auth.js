@@ -4,11 +4,14 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db.js';
-import { endSession, hashPassword, requireAuth, startSession, verifyPassword } from '../auth.js';
+import { deleteAccount } from '../account.js';
+import {
+  endSession, hashPassword, needsRehash, requireAuth, startSession, verifyPassword,
+} from '../auth.js';
 
 export const authRouter = Router();
 
-// At most 20 register and login requests (combined) per IP in 15 minutes.
+// At most 20 register, login and account deletion requests (combined) per IP in 15 minutes.
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 });
 // Checked when the email is unknown, so both failures take about as long.
 const dummyHash = await hashPassword('not-a-real-password');
@@ -68,6 +71,11 @@ authRouter.post('/login', limiter, async (req, res) => {
   if (!rows[0] || !ok) {
     return res.status(401).json({ error: 'Wrong email or password' });
   }
+  // Upgrade older hashes now that we have the plain password.
+  if (needsRehash(rows[0].password_hash)) {
+    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2',
+      [await hashPassword(password), rows[0].id]);
+  }
   // Never send the password hash to the client.
   const { password_hash, ...user } = rows[0];
   await startSession(res, user.id);
@@ -85,6 +93,22 @@ authRouter.get('/me', requireAuth, (req, res) => {
  * POST /api/auth/logout. Always 204.
  */
 authRouter.post('/logout', async (req, res) => {
+  await endSession(req, res);
+  res.status(204).end();
+});
+
+/**
+ * DELETE /api/auth/me. Body: { password }. Permanently deletes the account.
+ * 204 deleted; 401 not logged in; 403 wrong password; 429 rate limited.
+ */
+authRouter.delete('/me', limiter, requireAuth, async (req, res) => {
+  const { password } = req.body ?? {};
+  const { rows } = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
+  if (!isString(password) || password.length > 128
+      || !(await verifyPassword(password, rows[0].password_hash))) {
+    return res.status(403).json({ error: 'Wrong password' });
+  }
+  await deleteAccount(pool, req.user.id);
   await endSession(req, res);
   res.status(204).end();
 });
