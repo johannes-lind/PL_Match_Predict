@@ -47,7 +47,7 @@ function Match({ match }) {
         {FIELDS.map(([name, label]) => (
             <label key={name} className={name}>
               {label}
-              <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name]} />
+              <input name={name} type="number" min="0" max="99" required defaultValue={match.prediction?.[name] ?? 0} />
             </label>
           ))}
           <button>Save prediction</button>

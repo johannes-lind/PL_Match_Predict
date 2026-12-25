@@ -31,3 +31,15 @@ it('disables the form when the gameweek is locked', async () => {
   expect(await screen.findByLabelText('Home goals')).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Save prediction' })).toBeDisabled();
 });
+
+it('saves all zeros when nothing has been changed', async () => {
+  const match = { id: 5, matchweek: 18, homeTeam: 'A', awayTeam: 'B',
+    kickoffAt: '2030-01-01T15:00:00Z', prediction: null, locked: false };
+  api.mockReset();
+  api.mockResolvedValueOnce({ matches: [match] }).mockResolvedValueOnce({});
+  render(<Matches />);
+  await userEvent.click(await screen.findByText('A – B'));
+  await userEvent.click(screen.getByRole('button', { name: 'Save prediction' }));
+  expect(api).toHaveBeenLastCalledWith('/matches/5/prediction',
+    { homeGoals: 0, awayGoals: 0, yellowCards: 0, redCards: 0 }, 'PUT');
+});
