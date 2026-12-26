@@ -4,6 +4,7 @@ const PAGES = [
   ['league', 'League'],
   ['predictions', 'Predictions'],
   ['season', 'Season'],
+  ['rules', 'Rules & Instructions'],
   ['account', 'Account'],
 ];
 

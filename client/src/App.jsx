@@ -9,6 +9,7 @@ import Leagues from './Leagues.jsx';
 import Matches from './Matches.jsx';
 import NavBar from './NavBar.jsx';
 import Results from './Results.jsx';
+import Rules from './Rules.jsx';
 import Season from './Season.jsx';
 
 /**
@@ -27,7 +28,7 @@ export default function App() {
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
-  const page = ['#predictions', '#season', '#account'].includes(hash) ? hash.slice(1) : 'league';
+  const page = ['#predictions', '#season', '#rules', '#account'].includes(hash) ? hash.slice(1) : 'league';
 
   useEffect(() => {
     api('/auth/me')
@@ -61,6 +62,7 @@ export default function App() {
             {page === 'league' && <Leagues />}
             {page === 'predictions' && <><Matches /><Results /></>}
             {page === 'season' && <Season />}
+            {page === 'rules' && <Rules />}
             {page === 'account' && (
               <Account onDeleted={() => { window.location.hash = ''; setUser(null); }} />
             )}
