@@ -44,6 +44,22 @@ export function toMatch(fixture, teams) {
   };
 }
 
+/** Inserts or updates every player's season totals in one statement. */
+async function savePlayers(pool, elements, teams) {
+  if (!elements.length) return;
+  const players = elements.map((p) => ({
+    id: p.id, name: p.web_name, team: teams.get(p.team), goals: p.goals_scored, assists: p.assists,
+  }));
+  await pool.query(
+    `INSERT INTO player_stats (id, name, team, goals, assists)
+     SELECT * FROM jsonb_to_recordset($1::jsonb)
+       AS p(id int, name text, team text, goals smallint, assists smallint)
+     ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, team = EXCLUDED.team,
+       goals = EXCLUDED.goals, assists = EXCLUDED.assists`,
+    [JSON.stringify(players)],
+  );
+}
+
 /**
  * Fetches the whole season and inserts or updates it.
  * @param {import("pg").Pool} pool
@@ -71,6 +87,7 @@ export async function syncMatches(pool) {
         match.status, match.homeGoals, match.awayGoals, match.yellowCards, match.redCards],
     );
   }
+  await savePlayers(pool, bootstrap.elements ?? [], teams);
   await scorePredictions(pool);
   return fixtures.length;
 }

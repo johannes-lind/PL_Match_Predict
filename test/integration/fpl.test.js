@@ -48,3 +48,19 @@ it('marks a fixture that lost its date as postponed', async () => {
   await syncMatches(pool);
   expect((await matches())[0].status).toBe('postponed');
 });
+
+it('stores player totals and updates them on the next sync', async () => {
+  const player = { id: 9, web_name: 'Striker', team: 1, goals_scored: 3, assists: 1 };
+  const respond = (goals) => fetch.mockImplementation(async (url) => ({
+    ok: true,
+    json: async () => (url.includes('bootstrap')
+      ? { teams: [{ id: 1, name: 'Arsenal' }], elements: [{ ...player, goals_scored: goals }] }
+      : []),
+  }));
+  respond(3);
+  await syncMatches(pool);
+  respond(4);
+  await syncMatches(pool);
+  expect(await sql('SELECT name, team, goals FROM player_stats'))
+    .toEqual([{ name: 'Striker', team: 'Arsenal', goals: 4 }]);
+});

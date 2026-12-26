@@ -46,6 +46,7 @@ In a second terminal:
 | `POST /api/leagues` | `name` | 201 |
 | `POST /api/leagues/join` | `inviteCode` | 200 |
 | `GET /api/leagues/:id/members` | | 200 |
+| `GET /api/season` | | 200 |
 | `GET /api/matches` | | 200 |
 | `GET /api/matches/results` | | 200 |
 | `PUT /api/matches/:id/prediction` | `homeGoals`, `awayGoals`, `yellowCards`, `redCards` | 200 (409 after kickoff) |

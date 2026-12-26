@@ -99,3 +99,14 @@ tbody tr:first-child td:first-child { box-shadow: inset 4px 0 var(--yellow); }
 code { font-size: 1.05rem; letter-spacing: 0.05em; }
 
 [role='alert'] { color: var(--red); margin: 0; font-weight: 600; }
+
+/* Season page */
+.scroll { overflow-x: auto; }
+.scroll th, .scroll td { padding: 0.35rem 0.3rem; }
+.scores { list-style: none; padding: 0; }
+.scores li {
+  display: grid; grid-template-columns: 1fr 4rem 1fr; gap: 0.5rem;
+  padding: 0.4rem 0; border-bottom: 1px solid var(--line);
+}
+.scores span:first-child { text-align: right; }
+.scores strong { text-align: center; }

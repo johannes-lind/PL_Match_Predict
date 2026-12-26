@@ -3,6 +3,7 @@
 const PAGES = [
   ['league', 'League'],
   ['predictions', 'Predictions'],
+  ['season', 'Season'],
   ['account', 'Account'],
 ];
 
