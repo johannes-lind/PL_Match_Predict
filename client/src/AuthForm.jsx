@@ -38,10 +38,17 @@ export default function AuthForm({ onLogin }) {
           <input name="username" required minLength={3} maxLength={30} pattern="\w+" autoComplete="username" />
         </label>
       )}
-      <label>
-        Email
-        <input name="email" type="email" required autoComplete="email" />
-      </label>
+      {registering ? (
+        <label key="email">
+          Email
+          <input name="email" type="email" required autoComplete="email" />
+        </label>
+      ) : (
+        <label key="identifier">
+          Email or username
+          <input name="identifier" required autoComplete="username" />
+        </label>
+      )}
       <label>
         Password
         <input

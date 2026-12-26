@@ -55,21 +55,24 @@ authRouter.post('/register', limiter, async (req, res) => {
 });
 
 /**
- * POST /api/auth/login. Body: { email, password }.
+ * POST /api/auth/login. Body: { identifier, password }, where identifier
+ * is an email or a username.
  * 200 { user }; 400 missing fields; 401 wrong credentials; 429 rate limited.
  */
 authRouter.post('/login', limiter, async (req, res) => {
-  const { email, password } = req.body ?? {};
-  if (!isString(email) || !isString(password) || password.length > 128) {
-    return res.status(400).json({ error: 'Email and password are required' });
+  const { identifier, password } = req.body ?? {};
+  if (!isString(identifier) || !isString(password) || password.length > 128) {
+    return res.status(400).json({ error: 'Email or username and password are required' });
   }
+  // Usernames can't contain "@" and emails must, so at most one account matches.
   const { rows } = await pool.query(
-    'SELECT id, username, email, password_hash FROM users WHERE lower(email) = lower($1)',
-    [email],
+    `SELECT id, username, email, password_hash FROM users
+     WHERE lower(email) = lower($1) OR lower(username) = lower($1)`,
+    [identifier],
   );
   const ok = await verifyPassword(password, rows[0]?.password_hash ?? dummyHash);
   if (!rows[0] || !ok) {
-    return res.status(401).json({ error: 'Wrong email or password' });
+    return res.status(401).json({ error: 'Wrong email, username or password' });
   }
   // Upgrade older hashes now that we have the plain password.
   if (needsRehash(rows[0].password_hash)) {

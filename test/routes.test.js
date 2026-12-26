@@ -56,7 +56,7 @@ describe('POST /api/auth/register', () => {
 
 describe('POST /api/auth/login', () => {
   const login = (password) =>
-    request(app).post('/api/auth/login').send({ email: user.email, password });
+    request(app).post('/api/auth/login').send({ identifier: user.email, password });
 
   it('logs in without exposing the password hash', async () => {
     const password_hash = await hashPassword('password123');
@@ -77,7 +77,7 @@ describe('account security', () => {
     const password_hash = `${salt.toString('hex')}:${scryptSync('password123', salt, 64).toString('hex')}`;
     pool.query.mockResolvedValue({ rows: [{ ...user, password_hash }] });
     await request(app).post('/api/auth/login')
-      .send({ email: user.email, password: 'password123' }).expect(200);
+      .send({ identifier: user.email, password: 'password123' }).expect(200);
     const update = pool.query.mock.calls.find(([sql]) => sql.startsWith('UPDATE users'));
     expect(update[1][0]).toMatch(/^scrypt:131072:/);
   });

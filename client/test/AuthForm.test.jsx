@@ -15,7 +15,7 @@ beforeEach(() => {
 /** Fills in the login fields and submits. */
 async function logIn() {
   const actor = userEvent.setup();
-  await actor.type(screen.getByLabelText('Email'), 'a@b.com');
+  await actor.type(screen.getByLabelText('Email or username'), 'a@b.com');
   await actor.type(screen.getByLabelText('Password'), 'password123');
   await actor.click(screen.getByRole('button', { name: 'Log in' }));
 }
@@ -25,15 +25,15 @@ it('logs in and reports the user', async () => {
   api.mockResolvedValue({ user: { username: 'test' } });
   render(<AuthForm onLogin={onLogin} />);
   await logIn();
-  expect(api).toHaveBeenCalledWith('/auth/login', { email: 'a@b.com', password: 'password123' });
+  expect(api).toHaveBeenCalledWith('/auth/login', { identifier: 'a@b.com', password: 'password123' });
   expect(onLogin).toHaveBeenCalledWith({ username: 'test' });
 });
 
 it('shows the server error', async () => {
-  api.mockRejectedValue(new Error('Wrong email or password'));
+  api.mockRejectedValue(new Error('Wrong email, username or password'));
   render(<AuthForm onLogin={vi.fn()} />);
   await logIn();
-  expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email, username or password');
 });
 
 it('shows the username field when registering', async () => {

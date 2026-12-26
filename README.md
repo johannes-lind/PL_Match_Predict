@@ -38,7 +38,7 @@ In a second terminal:
 | `GET /api/health` | | 200 |
 | `GET /api/health/db` | | 200 (503 if the database is down) |
 | `POST /api/auth/register` | `username`, `email`, `password` | 201 |
-| `POST /api/auth/login` | `email`, `password` | 200 |
+| `POST /api/auth/login` | `identifier` (email or username), `password` | 200 |
 | `GET /api/auth/me` | | 200 (401 if logged out) |
 | `PUT /api/auth/password` | `currentPassword`, `newPassword` | 204 |
 | `DELETE /api/auth/me` | `password` | 204 |
