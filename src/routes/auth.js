@@ -11,7 +11,7 @@ import {
 
 export const authRouter = Router();
 
-// At most 20 register, login and account deletion requests (combined) per IP in 15 minutes.
+// At most 20 register, login, password change and account deletion requests (combined) per IP in 15 minutes.
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 });
 // Checked when the email is unknown, so both failures take about as long.
 const dummyHash = await hashPassword('not-a-real-password');
@@ -110,5 +110,31 @@ authRouter.delete('/me', limiter, requireAuth, async (req, res) => {
   }
   await deleteAccount(pool, req.user.id);
   await endSession(req, res);
+  res.status(204).end();
+});
+
+/**
+ * PUT /api/auth/password. Body: { currentPassword, newPassword }.
+ * Also ends every other session of the user.
+ * 204 changed; 400 invalid new password; 401 not logged in; 403 wrong current password; 429.
+ */
+authRouter.put('/password', limiter, requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = req.body ?? {};
+  if (!isString(newPassword) || newPassword.length < 8 || newPassword.length > 128) {
+    return res.status(400).json({ error: 'New password must be 8-128 characters' });
+  }
+  const { rows } = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
+  if (!isString(currentPassword) || currentPassword.length > 128
+      || !(await verifyPassword(currentPassword, rows[0].password_hash))) {
+    return res.status(403).json({ error: 'Wrong current password' });
+  }
+  // One statement, so the password never changes without old sessions being removed.
+  await pool.query(
+    `WITH changed AS (UPDATE users SET password_hash = $1 WHERE id = $2)
+     DELETE FROM sessions WHERE user_id = $2`,
+    [await hashPassword(newPassword), req.user.id],
+  );
+  // Keep this device logged in with a fresh session.
+  await startSession(res, req.user.id);
   res.status(204).end();
 });

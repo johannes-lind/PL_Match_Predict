@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import Account from './Account.jsx';
 import { api } from './api.js';
+import ChangePassword from './ChangePassword.jsx';
 import AuthForm from './AuthForm.jsx';
 import Leagues from './Leagues.jsx';
 import Matches from './Matches.jsx';
@@ -64,7 +65,10 @@ export default function App() {
             {page === 'season' && <Season />}
             {page === 'rules' && <Rules />}
             {page === 'account' && (
-              <Account onDeleted={() => { window.location.hash = ''; setUser(null); }} />
+              <>
+                <ChangePassword />
+                <Account onDeleted={() => { window.location.hash = ''; setUser(null); }} />
+              </>
             )}
           </>
         ) : (

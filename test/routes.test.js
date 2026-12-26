@@ -92,3 +92,35 @@ describe('account security', () => {
     expect(pool.query).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('PUT /api/auth/password', () => {
+  /** Sends a change as a logged-in user whose password is "password123". */
+  async function change(body) {
+    const password_hash = await hashPassword('password123');
+    pool.query
+      .mockResolvedValueOnce({ rows: [user] }) // session
+      .mockResolvedValueOnce({ rows: [{ password_hash }] })
+      .mockResolvedValue({ rows: [] });
+    return request(app).put('/api/auth/password')
+      .set('Cookie', `session=${'a'.repeat(64)}`).send(body);
+  }
+
+  it('changes the password and issues a new session', async () => {
+    const res = await change({ currentPassword: 'password123', newPassword: 'new-password1' });
+    expect(res.status).toBe(204);
+    expect(res.headers['set-cookie'][0]).toMatch(/^session=/);
+  });
+
+  it.each([
+    ['a wrong current password', 'wrong-password', 'new-password1', 403],
+    ['a short new password', 'password123', 'short', 400],
+  ])('rejects %s', async (_name, currentPassword, newPassword, status) => {
+    const res = await change({ currentPassword, newPassword });
+    expect(res.status).toBe(status);
+    expect(pool.query.mock.calls.some(([sql]) => sql.includes('UPDATE users'))).toBe(false);
+  });
+
+  it('requires login', async () => {
+    await request(app).put('/api/auth/password').send({}).expect(401);
+  });
+});

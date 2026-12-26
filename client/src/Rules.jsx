@@ -49,7 +49,7 @@ export default function Rules() {
       </ul>
 
       <h2>Your account</h2>
-      <p>On <strong>Account</strong> you can permanently delete your account and predictions.</p>
+      <p>On <strong>Account</strong> you can change your password, or permanently delete your account and predictions.</p>
     </section>
   );
 }
