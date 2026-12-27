@@ -74,7 +74,7 @@ SQL statements are therefore not verified by these tests.
 
 Fixtures, scores and card totals come from the unofficial
 [Fantasy Premier League API](https://fantasy.premierleague.com/api/fixtures/) (no key needed).
-The backend syncs on startup and every 10 minutes; `npm run sync` does it once.
+The backend syncs on startup and every 6 hours; `npm run sync` does it once.
 Cards are summed from player statistics, so cards shown to managers are not counted.
 
 ## Prediction deadline

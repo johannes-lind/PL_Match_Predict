@@ -12,7 +12,7 @@ app.listen(port, (err) => {
   console.log(`API listening on http://localhost:${port}`);
 });
 
-// Keep fixtures and results fresh: on startup, then every 10 minutes.
+// Keep fixtures and results fresh: on startup, then every 6 hours.
 // A failure is logged and retried next time; the API keeps serving stored data.
 async function sync() {
   try {
@@ -22,4 +22,4 @@ async function sync() {
   }
 }
 sync();
-setInterval(sync, 10 * 60 * 1000);
+setInterval(sync, 6 * 60 * 60 * 1000);
