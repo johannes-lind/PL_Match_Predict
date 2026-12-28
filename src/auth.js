@@ -10,11 +10,12 @@ const COOKIE = 'session';
 // Session lifetime: 30 days, in milliseconds.
 const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 // httpOnly hides the cookie from scripts, sameSite limits cross-site requests,
-// and secure (production only) restricts it to HTTPS.
+// and secure (in production, unless turned off) restricts it to HTTPS.
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  // COOKIE_SECURE=false allows plain http://localhost in the Docker setup.
+  secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE !== 'false',
   path: '/',
 };
 

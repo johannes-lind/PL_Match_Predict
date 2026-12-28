@@ -89,3 +89,14 @@ prediction deadline. **They delete all data** in their database.
 1. Create a database named `pl_match_predict_test`.
 2. Add `TEST_DATABASE_URL` to `.env` (see `.env.example`).
 3. Run `npm run test:integration`.
+
+## Run with Docker
+
+Needs Docker Desktop. Add `DB_PASSWORD=...` (letters and digits only) to `.env`, then:
+
+    docker compose up --build -d   # start, or update after code changes
+    docker compose logs -f app     # follow the server log
+    docker compose down            # stop (data is kept)
+
+Open http://localhost:8090. The Docker database is separate from your local one.
+`docker compose down -v` also **deletes** its data.

@@ -1,0 +1,46 @@
+# Runs the whole app: docker compose up --build
+
+# Settings shared by the two containers that run our code.
+x-app: &app
+  build: .
+  image: pl-match-predict
+  environment:
+    # "db" is the database service below. DB_PASSWORD comes from .env.
+    DATABASE_URL: postgres://postgres:${DB_PASSWORD:?Set DB_PASSWORD in .env}@db:5432/pl_match_predict
+    # The app is served over plain http on localhost.
+    COOKIE_SECURE: "false"
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: pl_match_predict
+    volumes:
+      - db-data:/var/lib/postgresql # keeps the data between restarts
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "pl_match_predict"]
+      interval: 3s
+      retries: 20
+
+  # Applies the migrations once, then exits.
+  migrate:
+    <<: *app
+    command: ["node", "src/migrate.js"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    ports:
+      - "127.0.0.1:8090:3000" # reachable from this computer only
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
